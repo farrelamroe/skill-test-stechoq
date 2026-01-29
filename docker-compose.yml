@@ -1,0 +1,35 @@
+services:
+  # Database PostgreSQL 15
+  db:
+    image: postgres:15-alpine
+    container_name: stechoq_db
+    environment:
+      POSTGRES_DB: stechoq_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+
+  # Backend Laravel 12
+  app:
+    build: ./backend
+    container_name: stechoq_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - db
+
+  # Frontend Next.js 15
+  frontend:
+    build: ./frontend
+    container_name: stechoq_frontend
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules    # <-- Tambahkan baris ini (WAJIB)
+      - /app/.next           # <-- Tambahkan baris ini (WAJIB)
+    depends_on:
+      - app
